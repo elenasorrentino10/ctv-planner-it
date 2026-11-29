@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CTV Planner IT</title>
+<style>
+  :root {
+    --bg: #f6f8fa; --panel: #ffffff; --text: #1f2328; --muted: #59636e;
+    --border: #d1d9e0; --accent: #0969da; --accent-soft: #ddf4ff; --warn: #9a6700;
+    --bar: #0969da; --bar2: #8250df;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d1117; --panel: #151b23; --text: #e6edf3; --muted: #9198a1;
+      --border: #3d444d; --accent: #4493f8; --accent-soft: #1b2b44; --warn: #d29922;
+      --bar: #4493f8; --bar2: #ab7df8;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d1117; --panel: #151b23; --text: #e6edf3; --muted: #9198a1;
+    --border: #3d444d; --accent: #4493f8; --accent-soft: #1b2b44; --warn: #d29922;
+    --bar: #4493f8; --bar2: #ab7df8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 0 0 12px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  input, select { width: 100%; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px;
+                  background: var(--bg); color: var(--text); font: inherit; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  tr.total td { font-weight: 700; border-top: 2px solid var(--border); }
+  #pubs input { min-width: 90px; }
+  #pubs input.series { min-width: 260px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; }
+  .kpi b { display: block; font-size: 22px; }
+  .kpi span { font-size: 12px; color: var(--muted); }
+  .err { color: var(--warn); font-weight: 600; min-height: 1.5em; }
+  .note { font-size: 13px; color: var(--muted); }
+  button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border);
+           background: var(--panel); color: var(--text); cursor: pointer; }
+  svg text { fill: var(--muted); font-size: 11px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>CTV Planner IT</h1>
+  <p class="sub">Calcolatore per campagne sulla TV connessa con le metriche della guida FCP-Asso TV:
+    co-viewing, contatti lordi, reach e frequenza stimate, frequency cap, CPM e costo per mille contatti.
+    <strong>Dati inventati</strong> (seme 42): cambiali liberamente.</p>
+
+  <section class="panel">
+    <h2>Parametri</h2>
+    <div class="grid">
+      <div><label for="uDev">Universo device CTV</label><input id="uDev" type="number" min="1" step="100000"></div>
+      <div><label for="uPer">Universo individui</label><input id="uPer" type="number" min="1" step="100000"></div>
+      <div><label for="model">Modello di reach</label>
+        <select id="model"><option value="nbd">Binomiale negativa</option><option value="poisson">Poisson</option></select></div>
+      <div><label for="k">Parametro k (solo NBD)</label><input id="k" type="number" min="0.05" step="0.1"></div>
+      <div><label for="win">Finestra co-viewing (periodi)</label><input id="win" type="number" min="1" max="8" step="1"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Editori del piano</h2>
+    <div class="scroll">
+      <table id="pubs">
+        <thead><tr><th>Editore</th><th>Impression</th><th>CPM €</th><th>Cap (vuoto = nessuno)</th><th>Co-viewing per trimestre (dal più vecchio)</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p><button id="add" type="button">+ Aggiungi editore</button> <button id="reset" type="button">Ripristina demo</button></p>
+    <p class="err" id="err" role="alert"></p>
+  </section>
+
+  <section class="panel">
+    <h2>Risultati</h2>
+    <div class="kpis" id="kpis"></div>
+    <div class="scroll">
+      <table id="out">
+        <thead><tr><th>Editore</th><th>Impression</th><th>Co-viewing</th><th>Contatti lordi</th><th>Costo €</th>
+          <th>CPM €</th><th>Costo/1000 contatti €</th><th>Reach device</th><th>Freq. device</th><th>Reach individui</th><th>Freq. individui</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note">Totale: reach combinata con la formula di Sainsbury (editori trattati come indipendenti:
+      di solito sovrastima). Il cap agisce sui device: le impression oltre il cap vanno ad altri device.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Reach per frequenza (device, almeno n volte)</h2>
+    <div id="chart"></div>
+  </section>
+
+  <p class="note">Stime da modello, non misure certificate Auditel. Codice e fonti: README del repository. Licenza MIT.</p>
+</main>
+
+<script id="demo-data" type="application/json">{"seed": 42, "universe_devices": 10000000, "universe_persons": 20000000, "model": "nbd", "k": 1.0, "window": 4, "publishers": [{"name": "Editore A", "impressions": 6000000, "cpm": 28.0, "coviewing_series": [1.443, 1.441, 1.444, 1.485, 1.444, 1.375, 1.467, 1.437], "cap": 4}, {"name": "Editore B", "impressions": 4000000, "cpm": 22.0, "coviewing_series": [1.289, 1.306, 1.312, 1.358, 1.333, 1.306, 1.263, 1.249], "cap": 3}, {"name": "Editore C", "impressions": 2500000, "cpm": 35.0, "coviewing_series": [1.612, 1.666, 1.602, 1.595, 1.627, 1.527, 1.584, 1.625], "cap": null}]}</script>
+<script src="planner.js"></script>
+<script>
+(function () {
+  "use strict";
+  var DEMO = JSON.parse(document.getElementById("demo-data").textContent);
+  var $ = function (id) { return document.getElementById(id); };
+  var fmtInt = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0 });
+  var fmt2 = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  var fmt3 = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  var pct = function (x) { return new Intl.NumberFormat("it-IT", { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(x); };
+  var COLORS = ["var(--bar)", "var(--bar2)", "#1a7f37", "#bf3989", "#bc4c00", "#57606a"];
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+
+  function pubRow(p) {
+    var tr = document.createElement("tr");
+    tr.innerHTML =
+      '<td><input data-f="name" value="' + esc(p.name) + '" aria-label="Nome editore"></td>' +
+      '<td><input data-f="impressions" type="number" min="0" step="100000" value="' + p.impressions + '" aria-label="Impression"></td>' +
+      '<td><input data-f="cpm" type="number" min="0" step="0.5" value="' + p.cpm + '" aria-label="CPM"></td>' +
+      '<td><input data-f="cap" type="number" min="1" step="1" value="' + (p.cap || "") + '" aria-label="Frequency cap"></td>' +
+      '<td><input class="series" data-f="series" value="' + p.coviewing_series.join("; ") + '" aria-label="Serie co-viewing"></td>' +
+      '<td><button type="button" data-del aria-label="Rimuovi editore">✕</button></td>';
+    $("pubs").tBodies[0].appendChild(tr);
+  }
+
+  function load(d) {
+    $("uDev").value = d.universe_devices; $("uPer").value = d.universe_persons;
+    $("model").value = d.model; $("k").value = d.k; $("win").value = d.window;
+    $("pubs").tBodies[0].innerHTML = "";
+    d.publishers.forEach(pubRow);
+    run();
+  }
+
+  function read() {
+    var pubs = Array.prototype.map.call($("pubs").tBodies[0].rows, function (tr) {
+      var g = function (f) { return tr.querySelector('[data-f="' + f + '"]').value; };
+      var series = g("series").split(/[;\s]+/).filter(Boolean).map(function (x) { return Number(x.replace(",", ".")); });
+      if (series.some(isNaN)) throw new Error("Serie di co-viewing non valida per " + g("name"));
+      var cap = g("cap") === "" ? null : Math.round(Number(g("cap")));
+      return { name: g("name") || "?", impressions: Number(g("impressions")), cpm: Number(g("cpm")), coviewing_series: series, cap: cap };
+    });
+    if (!pubs.length) throw new Error("Aggiungi almeno un editore.");
+    return {
+      universe_devices: Number($("uDev").value), universe_persons: Number($("uPer").value),
+      model: $("model").value, k: Number($("k").value), window: Math.round(Number($("win").value)), publishers: pubs
+    };
+  }
+
+  function chart(res) {
+    var W = 760, H = 220, L = 40, B = 28, T = 10, n = 10, pubs = res.publishers;
+    var gw = (W - L - 10) / n, bw = Math.max(3, (gw - 8) / pubs.length);
+    var top = 0;
+    pubs.forEach(function (p) { top = Math.max(top, p.reach_plus[0]); });
+    var maxR = Math.min(1, Math.max(0.1, Math.ceil(top * 10) / 10));
+    var s = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" style="max-width:' + W + 'px" role="img" aria-label="Reach per frequenza">';
+    for (var t = 0; t <= 4; t++) {
+      var y = T + (H - T - B) * (1 - t / 4);
+      s += '<line x1="' + L + '" x2="' + (W - 10) + '" y1="' + y + '" y2="' + y + '" stroke="var(--border)"/>';
+      s += '<text x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + Math.round(maxR * t * 25) + "%</text>";
+    }
+    for (var i = 0; i < n; i++) {
+      pubs.forEach(function (p, j) {
+        var v = p.reach_plus[i] / maxR, h = (H - T - B) * v;
+        var x = L + i * gw + 4 + j * bw;
+        s += '<rect x="' + x + '" y="' + (H - B - h) + '" width="' + (bw - 1) + '" height="' + h + '" fill="' + COLORS[j % COLORS.length] + '" rx="2"><title>' +
+             esc(p.name) + " " + (i + 1) + "+: " + pct(p.reach_plus[i]) + "</title></rect>";
+      });
+      s += '<text x="' + (L + i * gw + gw / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + (i + 1) + "+</text>";
+    }
+    s += "</svg>";
+    s += '<p class="note">' + pubs.map(function (p, j) {
+      return '<span style="color:' + COLORS[j % COLORS.length] + '">■</span> ' + esc(p.name);
+    }).join(" &nbsp; ") + "</p>";
+    $("chart").innerHTML = s;
+  }
+
+  function run() {
+    var res;
+    try { res = CTVPlanner.planCampaign(read()); $("err").textContent = ""; }
+    catch (e) { $("err").textContent = e.message; return; }
+    var rows = res.publishers.map(function (r) {
+      return "<tr><td>" + esc(r.name) + "</td><td>" + fmtInt.format(r.impressions) + "</td><td>" + fmt3.format(r.coviewing) +
+        "</td><td>" + fmtInt.format(r.gross_contacts) + "</td><td>" + fmtInt.format(r.cost) + "</td><td>" + fmt2.format(r.cpm) +
+        "</td><td>" + fmt2.format(r.cpmc) + "</td><td>" + pct(r.device_reach) + "</td><td>" + fmt2.format(r.device_frequency) +
+        "</td><td>" + pct(r.person_reach) + "</td><td>" + fmt2.format(r.person_frequency) + "</td></tr>";
+    });
+    var t = res.total;
+    rows.push('<tr class="total"><td>Totale</td><td>' + fmtInt.format(t.impressions) + "</td><td></td><td>" + fmtInt.format(t.gross_contacts) +
+      "</td><td>" + fmtInt.format(t.cost) + "</td><td>" + fmt2.format(t.cpm) + "</td><td>" + fmt2.format(t.cpmc) + "</td><td>" +
+      pct(t.device_reach) + "</td><td>" + fmt2.format(t.device_frequency) + "</td><td>" + pct(t.person_reach) + "</td><td>" +
+      fmt2.format(t.person_frequency) + "</td></tr>");
+    $("out").tBodies[0].innerHTML = rows.join("");
+    $("kpis").innerHTML = [
+      ["Contatti lordi", fmtInt.format(t.gross_contacts)],
+      ["Reach individui", pct(t.person_reach)],
+      ["Frequenza media individui", fmt2.format(t.person_frequency)],
+      ["CPM", "€ " + fmt2.format(t.cpm)],
+      ["Costo/1000 contatti", "€ " + fmt2.format(t.cpmc)]
+    ].map(function (k) { return '<div class="kpi"><span>' + k[0] + "</span><b>" + k[1] + "</b></div>"; }).join("");
+    chart(res);
+  }
+
+  document.addEventListener("input", run);
+  document.addEventListener("change", run);
+  $("pubs").addEventListener("click", function (e) {
+    if (e.target.hasAttribute("data-del")) { e.target.closest("tr").remove(); run(); }
+  });
+  $("add").addEventListener("click", function () {
+    pubRow({ name: "Nuovo editore", impressions: 1000000, cpm: 25, coviewing_series: [1.4, 1.4, 1.4, 1.4], cap: null }); run();
+  });
+  $("reset").addEventListener("click", function () { load(DEMO); });
+  load(DEMO);
+})();
+</script>
+</body>
+</html>

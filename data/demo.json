@@ -1,0 +1,58 @@
+{
+  "seed": 42,
+  "universe_devices": 10000000,
+  "universe_persons": 20000000,
+  "model": "nbd",
+  "k": 1.0,
+  "window": 4,
+  "publishers": [
+    {
+      "name": "Editore A",
+      "impressions": 6000000,
+      "cpm": 28.0,
+      "coviewing_series": [
+        1.443,
+        1.441,
+        1.444,
+        1.485,
+        1.444,
+        1.375,
+        1.467,
+        1.437
+      ],
+      "cap": 4
+    },
+    {
+      "name": "Editore B",
+      "impressions": 4000000,
+      "cpm": 22.0,
+      "coviewing_series": [
+        1.289,
+        1.306,
+        1.312,
+        1.358,
+        1.333,
+        1.306,
+        1.263,
+        1.249
+      ],
+      "cap": 3
+    },
+    {
+      "name": "Editore C",
+      "impressions": 2500000,
+      "cpm": 35.0,
+      "coviewing_series": [
+        1.612,
+        1.666,
+        1.602,
+        1.595,
+        1.627,
+        1.527,
+        1.584,
+        1.625
+      ],
+      "cap": null
+    }
+  ]
+}
