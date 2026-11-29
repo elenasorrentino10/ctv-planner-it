@@ -45,7 +45,7 @@ Il calcolo esiste in due versioni identiche: `planner.py` (libreria e riga di co
 
 ## Come farlo girare
 
-Serve solo Python 3.9 o più recente, senza librerie esterne.
+Serve solo Python 3.10 o più recente, senza librerie esterne (testato su 3.10 e 3.14).
 
 ```bash
 python planner.py                    # report sui dati demo

@@ -45,7 +45,7 @@ The same logic exists twice: `planner.py` (library and command line) and `planne
 
 ## Run it
 
-Requires Python 3.9+ and nothing else.
+Requires Python 3.10+ and nothing else (tested on 3.10 and 3.14).
 
 ```bash
 python planner.py                    # report on the demo data
