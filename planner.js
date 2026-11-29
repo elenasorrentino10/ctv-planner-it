@@ -4,8 +4,14 @@
   "use strict";
   var MAX_N = 60;
 
+  function coviewingFactor(amrInd, amrHh) {
+    if (amrInd <= 0 || amrHh <= 0) throw new Error("average audiences must be > 0");
+    if (amrInd < amrHh) throw new Error("individuals audience must be >= households audience");
+    return amrInd / amrHh;
+  }
+
   function coviewingRolling(series, windowSize) {
-    windowSize = windowSize || 4;
+    windowSize = windowSize || 2;
     if (windowSize < 1) throw new Error("window must be >= 1");
     series.forEach(function (v) { if (v < 1) throw new Error("co-viewing must be >= 1"); });
     return series.map(function (_, i) {
@@ -17,7 +23,7 @@
   }
 
   function coviewingCurrent(series, windowSize) {
-    windowSize = windowSize || 4;
+    windowSize = windowSize || 2;
     if (series.length < windowSize) throw new Error("need at least " + windowSize + " periods");
     var r = coviewingRolling(series, windowSize);
     return r[r.length - 1];
@@ -126,7 +132,7 @@
   }
 
   function planCampaign(d) {
-    var model = d.model || "nbd", k = d.k === undefined ? 1 : d.k, w = d.window || 4;
+    var model = d.model || "nbd", k = d.k === undefined ? 1 : d.k, w = d.window || 2;
     var uDev = d.universe_devices, uPer = d.universe_persons;
     var res = d.publishers.map(function (p) { return planPublisher(p, uDev, uPer, model, k, w); });
     var imps = 0, contacts = 0, cost = 0, sumPer = 0;
@@ -147,7 +153,7 @@
   }
 
   var api = {
-    coviewingRolling: coviewingRolling, coviewingCurrent: coviewingCurrent, grossContacts: grossContacts,
+    coviewingFactor: coviewingFactor, coviewingRolling: coviewingRolling, coviewingCurrent: coviewingCurrent, grossContacts: grossContacts,
     exposurePmf: exposurePmf, reachShare: reachShare, expectedCapped: expectedCapped,
     solveCappedMean: solveCappedMean, cappedPmf: cappedPmf, reachPlus: reachPlus,
     cpmVsCpmc: cpmVsCpmc, planPublisher: planPublisher, combinedReach: combinedReach,

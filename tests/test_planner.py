@@ -16,6 +16,17 @@ import planner as P  # noqa: E402
 
 
 class CoViewing(unittest.TestCase):
+    def test_factor_definition(self):
+        self.assertAlmostEqual(P.coviewing_factor(1_400_000, 1_000_000), 1.4)
+        with self.assertRaises(ValueError):
+            P.coviewing_factor(900_000, 1_000_000)
+
+    def test_default_window_is_one_rolling_year(self):
+        r = P.coviewing_rolling([1.2, 1.4, 1.6])
+        self.assertEqual(r[0], None)
+        self.assertAlmostEqual(r[1], 1.3)
+        self.assertAlmostEqual(r[2], 1.5)
+
     def test_rolling_mean_4(self):
         r = P.coviewing_rolling([1.0, 2.0, 3.0, 4.0, 5.0], 4)
         self.assertEqual(r[:3], [None, None, None])
@@ -24,7 +35,7 @@ class CoViewing(unittest.TestCase):
 
     def test_current_needs_enough_periods(self):
         with self.assertRaises(ValueError):
-            P.coviewing_current([1.2, 1.3, 1.4], 4)
+            P.coviewing_current([1.2], 2)
 
     def test_factor_below_one_rejected(self):
         with self.assertRaises(ValueError):

@@ -68,7 +68,7 @@
       <div><label for="model">Modello di reach</label>
         <select id="model"><option value="nbd">Binomiale negativa</option><option value="poisson">Poisson</option></select></div>
       <div><label for="k">Parametro k (solo NBD)</label><input id="k" type="number" min="0.05" step="0.1"></div>
-      <div><label for="win">Finestra co-viewing (periodi)</label><input id="win" type="number" min="1" max="8" step="1"></div>
+      <div><label for="win">Finestra co-viewing (semestri)</label><input id="win" type="number" min="1" max="6" step="1"></div>
     </div>
   </section>
 
@@ -76,7 +76,7 @@
     <h2>Editori del piano</h2>
     <div class="scroll">
       <table id="pubs">
-        <thead><tr><th>Editore</th><th>Impression</th><th>CPM €</th><th>Cap (vuoto = nessuno)</th><th>Co-viewing per trimestre (dal più vecchio)</th><th></th></tr></thead>
+        <thead><tr><th>Editore</th><th>Impression</th><th>CPM €</th><th>Cap (vuoto = nessuno)</th><th>Co-viewing per semestre (dal più vecchio)</th><th></th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -94,7 +94,7 @@
         <tbody></tbody>
       </table>
     </div>
-    <p class="note">Totale: reach combinata con la formula di Sainsbury (editori trattati come indipendenti:
+    <p class="note">Co-viewing: media degli ultimi semestri (di default 2 = un anno mobile, come nel metodo FCP). Totale: reach combinata con la formula di Sainsbury (editori trattati come indipendenti:
       di solito sovrastima). Il cap agisce sui device: le impression oltre il cap vanno ad altri device.</p>
   </section>
 
@@ -103,10 +103,10 @@
     <div id="chart"></div>
   </section>
 
-  <p class="note">Stime da modello, non misure certificate Auditel. Codice e fonti: README del repository. Licenza MIT.</p>
+  <p class="note">Stime da modello, non misure certificate Auditel. Codice, limiti e fonti: <a href="https://github.com/elenasorrentino10/ctv-planner-it" style="color:var(--accent)">github.com/elenasorrentino10/ctv-planner-it</a>. Licenza MIT.</p>
 </main>
 
-<script id="demo-data" type="application/json">{"seed": 42, "universe_devices": 10000000, "universe_persons": 20000000, "model": "nbd", "k": 1.0, "window": 4, "publishers": [{"name": "Editore A", "impressions": 6000000, "cpm": 28.0, "coviewing_series": [1.443, 1.441, 1.444, 1.485, 1.444, 1.375, 1.467, 1.437], "cap": 4}, {"name": "Editore B", "impressions": 4000000, "cpm": 22.0, "coviewing_series": [1.289, 1.306, 1.312, 1.358, 1.333, 1.306, 1.263, 1.249], "cap": 3}, {"name": "Editore C", "impressions": 2500000, "cpm": 35.0, "coviewing_series": [1.612, 1.666, 1.602, 1.595, 1.627, 1.527, 1.584, 1.625], "cap": null}]}</script>
+<script id="demo-data" type="application/json">{"seed": 42, "universe_devices": 10000000, "universe_persons": 20000000, "model": "nbd", "k": 1.0, "window": 2, "publishers": [{"name": "Editore A", "impressions": 6000000, "cpm": 28.0, "coviewing_series": [1.443, 1.441, 1.444, 1.485, 1.444, 1.375], "cap": 4}, {"name": "Editore B", "impressions": 4000000, "cpm": 22.0, "coviewing_series": [1.317, 1.287, 1.289, 1.306, 1.312, 1.358], "cap": 3}, {"name": "Editore C", "impressions": 2500000, "cpm": 35.0, "coviewing_series": [1.633, 1.606, 1.563, 1.549, 1.612, 1.666], "cap": null}]}</script>
 <script src="planner.js"></script>
 <script>
 (function () {
@@ -216,7 +216,7 @@
     if (e.target.hasAttribute("data-del")) { e.target.closest("tr").remove(); run(); }
   });
   $("add").addEventListener("click", function () {
-    pubRow({ name: "Nuovo editore", impressions: 1000000, cpm: 25, coviewing_series: [1.4, 1.4, 1.4, 1.4], cap: null }); run();
+    pubRow({ name: "Nuovo editore", impressions: 1000000, cpm: 25, coviewing_series: [1.4, 1.4], cap: null }); run();
   });
   $("reset").addEventListener("click", function () { load(DEMO); });
   load(DEMO);

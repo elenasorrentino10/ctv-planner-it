@@ -4,7 +4,8 @@ All numbers in this project are either user inputs or invented demo data
 generated with a fixed seed. Nothing here is an official Auditel or FCP figure.
 
 Metrics:
-    co-viewing      rolling mean of a periodic co-viewing series (default: last 4 quarters)
+    co-viewing      AMR individuals / AMR households (connected smart TV), per publisher and
+                    semester; reference value = mean of the last rolling year (2 semesters)
     gross contacts  impressions x co-viewing factor
     reach / freq    estimated with a declared model: negative binomial (NBD) or Poisson
     frequency cap   impressions per device capped at `cap`, same impressions served to more devices
@@ -30,8 +31,19 @@ MAX_N = 60  # frequency levels computed explicitly; the tail beyond is collected
 # Co-viewing and gross contacts
 # ---------------------------------------------------------------------------
 
-def coviewing_rolling(series: list[float], window: int = 4) -> list[float | None]:
-    """Rolling mean of a co-viewing series. The first `window - 1` values are None."""
+def coviewing_factor(amr_individuals: float, amr_households: float) -> float:
+    """Co-viewing factor = average audience of individuals / average audience of households,
+    both restricted to homes with a connected smart TV (FCP-Asso TV definition)."""
+    if amr_individuals <= 0 or amr_households <= 0:
+        raise ValueError("average audiences must be > 0")
+    if amr_individuals < amr_households:
+        raise ValueError("individuals audience must be >= households audience")
+    return amr_individuals / amr_households
+
+
+def coviewing_rolling(series: list[float], window: int = 2) -> list[float | None]:
+    """Rolling mean of a co-viewing series (default: 2 semesters = 1 rolling year).
+    The first `window - 1` values are None."""
     if window < 1:
         raise ValueError("window must be >= 1")
     for v in series:
@@ -47,7 +59,7 @@ def coviewing_rolling(series: list[float], window: int = 4) -> list[float | None
     return out
 
 
-def coviewing_current(series: list[float], window: int = 4) -> float:
+def coviewing_current(series: list[float], window: int = 2) -> float:
     """Latest rolling co-viewing value (the one to use for the next campaign)."""
     if len(series) < window:
         raise ValueError(f"need at least {window} periods, got {len(series)}")
@@ -151,7 +163,7 @@ class Publisher:
     name: str
     impressions: float
     cpm: float                         # euro per 1000 impressions
-    coviewing_series: list[float]      # periodic co-viewing factors, oldest first
+    coviewing_series: list[float]      # co-viewing factor per semester, oldest first
     cap: int | None = None             # max impressions per device, None = no cap
 
 
@@ -180,7 +192,7 @@ def cpm_vs_cpmc(cost: float, impressions: float, contacts: float) -> tuple[float
 
 
 def plan_publisher(pub: Publisher, universe_devices: float, universe_persons: float,
-                   model: str = "nbd", k: float = 1.0, window: int = 4) -> PublisherResult:
+                   model: str = "nbd", k: float = 1.0, window: int = 2) -> PublisherResult:
     """Compute all metrics for one publisher."""
     if universe_devices <= 0 or universe_persons <= 0:
         raise ValueError("universes must be > 0")
@@ -227,7 +239,7 @@ def combined_reach(reaches: list[float]) -> float:
 
 
 def plan_campaign(publishers: list[Publisher], universe_devices: float, universe_persons: float,
-                  model: str = "nbd", k: float = 1.0, window: int = 4) -> dict:
+                  model: str = "nbd", k: float = 1.0, window: int = 2) -> dict:
     """Per-publisher results plus campaign totals with Sainsbury duplication."""
     results = [plan_publisher(p, universe_devices, universe_persons, model, k, window)
                for p in publishers]
@@ -262,7 +274,7 @@ def plan_campaign(publishers: list[Publisher], universe_devices: float, universe
 # ---------------------------------------------------------------------------
 
 def demo_data(seed: int = 42) -> dict:
-    """Invented plan: 3 fictional publishers, 8 quarters of co-viewing each.
+    """Invented plan: 3 fictional publishers, 6 semesters of co-viewing each.
 
     Universe sizes are round illustrative numbers, not official estimates.
     """
@@ -273,7 +285,7 @@ def demo_data(seed: int = 42) -> dict:
         ("Editore B", 1.30, 4_000_000, 22.0, 3),
         ("Editore C", 1.60, 2_500_000, 35.0, None),
     ]:
-        series = [round(max(1.0, base + rng.gauss(0, 0.05)), 3) for _ in range(8)]
+        series = [round(max(1.0, base + rng.gauss(0, 0.05)), 3) for _ in range(6)]
         pubs.append({"name": name, "impressions": imps, "cpm": cpm,
                      "coviewing_series": series, "cap": cap})
     return {
@@ -282,7 +294,7 @@ def demo_data(seed: int = 42) -> dict:
         "universe_persons": 20_000_000,
         "model": "nbd",
         "k": 1.0,
-        "window": 4,
+        "window": 2,
         "publishers": pubs,
     }
 
@@ -290,7 +302,7 @@ def demo_data(seed: int = 42) -> dict:
 def campaign_from_dict(d: dict) -> dict:
     pubs = [Publisher(**p) for p in d["publishers"]]
     return plan_campaign(pubs, d["universe_devices"], d["universe_persons"],
-                         d.get("model", "nbd"), d.get("k", 1.0), d.get("window", 4))
+                         d.get("model", "nbd"), d.get("k", 1.0), d.get("window", 2))
 
 
 def _print_report(res: dict) -> None:
