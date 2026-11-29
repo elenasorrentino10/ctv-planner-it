@@ -2,9 +2,12 @@
 
 🇬🇧 English · [🇮🇹 Italiano](README.it.md)
 
+[![status: work in progress](https://img.shields.io/badge/status-work%20in%20progress-orange)](#future-work)
 [![tests](https://github.com/elenasorrentino10/ctv-planner-it/actions/workflows/tests.yml/badge.svg)](https://github.com/elenasorrentino10/ctv-planner-it/actions/workflows/tests.yml)
 [![demo](https://img.shields.io/badge/demo-live-0969da)](https://elenasorrentino10.github.io/ctv-planner-it/)
 [![license: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+> 🚧 **Work in progress.** This repository is public while it is still being built and reviewed (v0.1).
 
 > A calculator that estimates how many people a Connected TV (CTV) campaign reaches in Italy, how often and at what cost, following the metrics of the FCP-Asso TV guidelines.
 

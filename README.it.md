@@ -2,9 +2,12 @@
 
 [🇬🇧 English](README.md) · 🇮🇹 Italiano
 
+[![stato: work in progress](https://img.shields.io/badge/stato-work%20in%20progress-orange)](#sviluppi-futuri)
 [![tests](https://github.com/elenasorrentino10/ctv-planner-it/actions/workflows/tests.yml/badge.svg)](https://github.com/elenasorrentino10/ctv-planner-it/actions/workflows/tests.yml)
 [![demo](https://img.shields.io/badge/demo-online-0969da)](https://elenasorrentino10.github.io/ctv-planner-it/)
 [![licenza: MIT](https://img.shields.io/badge/licenza-MIT-green)](LICENSE)
+
+> 🚧 **Work in progress.** Il repository è pubblico mentre è ancora in costruzione e in revisione (v0.1).
 
 > Un calcolatore per stimare quante persone raggiunge una campagna sulla TV connessa (CTV) in Italia, quante volte e a che costo, seguendo le metriche della guida FCP-Asso TV.
 
