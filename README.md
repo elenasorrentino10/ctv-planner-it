@@ -2,7 +2,7 @@
 
 🇬🇧 English · [🇮🇹 Italiano](README.it.md)
 
-[![status: v0.1 under review](https://img.shields.io/badge/status-v0.1%20under%20review-yellow))](#future-work)
+[![status: v0.1 under review](https://img.shields.io/badge/status-v0.1%20under%20review-yellow)](#future-work)
 [![tests](https://github.com/elenasorrentino10/ctv-planner-it/actions/workflows/tests.yml/badge.svg)](https://github.com/elenasorrentino10/ctv-planner-it/actions/workflows/tests.yml)
 [![demo](https://img.shields.io/badge/demo-live-0969da)](https://elenasorrentino10.github.io/ctv-planner-it/)
 [![license: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
